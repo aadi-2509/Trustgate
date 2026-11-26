@@ -5,10 +5,13 @@ from pathlib import Path
 
 
 def scan_dependencies(requirements_file):
-    target = Path(requirements_file)
+
+    target = Path(requirements_file).resolve()
 
     if not target.is_file():
-        raise RuntimeError(f"File not found: {target}")
+        raise RuntimeError(
+            f"Requirements file not found: {target}"
+        )
 
     command = [
         sys.executable,
@@ -29,43 +32,66 @@ def scan_dependencies(requirements_file):
             text=True,
             timeout=120,
         )
+
     except subprocess.TimeoutExpired as error:
-        raise RuntimeError("Dependency scan timed out") from error
+        raise RuntimeError(
+            "Dependency scan timed out"
+        ) from error
+
+    except OSError as error:
+        raise RuntimeError(
+            "Unable to execute dependency scanner"
+        ) from error
 
     if result.returncode not in (0, 1):
         raise RuntimeError(
-            f"Scanner execution failed: {result.stderr}"
+            f"Scanner execution failed with "
+            f"exit code {result.returncode}"
         )
 
     try:
         data = json.loads(result.stdout)
+
     except json.JSONDecodeError as error:
         raise RuntimeError(
             "Scanner returned invalid JSON"
         ) from error
 
     if not isinstance(data, dict):
-        raise RuntimeError("Unexpected scanner response")
+        raise RuntimeError(
+            "Unexpected scanner response"
+        )
 
     dependencies = data.get("dependencies")
 
     if not isinstance(dependencies, list):
-        raise RuntimeError("Missing dependency scan results")
+        raise RuntimeError(
+            "Missing dependency scan results"
+        )
 
-    findings = []
+    unique_findings = {}
 
     for dependency in dependencies:
+
+        if not isinstance(dependency, dict):
+            raise RuntimeError(
+                "Invalid dependency record"
+            )
 
         if "skip_reason" in dependency:
             raise RuntimeError(
                 f"Package could not be scanned: "
-                f"{dependency.get('name')}"
+                f"{dependency.get('name', 'unknown')}"
             )
 
-        if "vulns" not in dependency:
-            raise RuntimeError("Incomplete scan results")
+        vulnerabilities = dependency.get("vulns")
 
-        for vulnerability in dependency["vulns"]:
+        if not isinstance(vulnerabilities, list):
+            raise RuntimeError(
+                "Incomplete vulnerability scan results"
+            )
+
+        for vulnerability in vulnerabilities:
 
             finding = {
                 "scanner": "pip-audit",
@@ -82,7 +108,16 @@ def scan_dependencies(requirements_file):
                 ),
             }
 
-            findings.append(finding)
+            fingerprint = (
+                finding["package"].lower(),
+                finding["installed_version"],
+                finding["vulnerability_id"],
+            )
+
+            if fingerprint not in unique_findings:
+                unique_findings[fingerprint] = finding
+
+    findings = list(unique_findings.values())
 
     if result.returncode == 1 and not findings:
         raise RuntimeError(
