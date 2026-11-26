@@ -1,22 +1,31 @@
 import argparse
 import json
 import sys
+
 from collections import Counter
 
 from trustgate.scanners.dependency_scanner import (
     scan_dependencies,
 )
+
 from trustgate.scanners.secret_scanner import (
     scan_secrets,
 )
+
 from trustgate.scanners.sast_scanner import (
     scan_sast,
 )
+
 from trustgate.scanners.container_scanner import (
     scan_container,
 )
+
 from trustgate.scanners.iac_scanner import (
     scan_iac,
+)
+
+from trustgate.engine.orchestrator import (
+    scan_repository,
 )
 
 
@@ -28,6 +37,7 @@ SCANNERS = {
     "scan-iac": scan_iac,
 }
 
+
 SEVERITIES = [
     "CRITICAL",
     "HIGH",
@@ -37,16 +47,36 @@ SEVERITIES = [
 ]
 
 
+def build_summary(findings):
+
+    counts = Counter()
+
+    for finding in findings:
+
+        severity = str(
+            finding.get("severity") or "UNKNOWN"
+        ).upper()
+
+        if severity not in SEVERITIES:
+            severity = "UNKNOWN"
+
+        counts[severity] += 1
+
+    return {
+        severity: counts.get(severity, 0)
+        for severity in SEVERITIES
+    }
+
+
 def display_finding(finding):
 
-    print("-" * 60)
-
-    category = finding.get("category", "unknown")
-
-    print(f"Scanner: {finding['scanner']}")
-    print(f"Category: {category}")
+    print("-" * 65)
 
     fields = [
+        ("scanner", "Scanner"),
+        ("category", "Category"),
+        ("finding_id", "Finding ID"),
+        ("scan_target", "Scan target"),
         ("package", "Package"),
         ("installed_version", "Installed version"),
         ("vulnerability_id", "Vulnerability"),
@@ -83,23 +113,22 @@ def display_finding(finding):
         )
 
         print(
-            f"Fixed versions: "
-            f"{fixed or 'No fix listed'}"
+            "Fixed versions:",
+            fixed or "No fix listed",
         )
 
     if "fixed_version" in finding:
 
-        fixed = (
+        print(
+            "Fixed version:",
             finding.get("fixed_version")
-            or "No fix listed"
+            or "No fix listed",
         )
 
-        print(f"Fixed version: {fixed}")
-
-    if category == "secret":
+    if finding.get("category") == "secret":
         print("Secret value: [REDACTED]")
 
-    if category != "dependency":
+    if finding.get("category") != "dependency":
 
         description = finding.get("description")
 
@@ -117,25 +146,126 @@ def display_finding(finding):
         print(f"Reference: {reference}")
 
 
-def build_summary(findings):
+def display_report(report, summary_only=False):
 
-    counts = Counter()
+    print("=" * 65)
+    print("TrustGate - Software Supply Chain Security")
+    print("=" * 65)
 
-    for finding in findings:
+    print("Operation:", report.get("operation"))
+    print("Target:", report.get("target"))
 
-        severity = str(
-            finding.get("severity") or "UNKNOWN"
-        ).upper()
+    if "duration_seconds" in report:
 
-        if severity not in SEVERITIES:
-            severity = "UNKNOWN"
+        print(
+            "Duration:",
+            report["duration_seconds"],
+            "seconds",
+        )
 
-        counts[severity] += 1
+    if "discovery" in report:
 
-    return {
-        severity: counts.get(severity, 0)
-        for severity in SEVERITIES
-    }
+        discovery = report["discovery"]
+
+        print("\nREPOSITORY DISCOVERY")
+        print("-" * 65)
+
+        print(
+            "Files included:",
+            discovery["total_files"],
+        )
+
+        print(
+            "Requirements manifests:",
+            len(discovery["requirements"]),
+        )
+
+        print(
+            "Python files:",
+            discovery["python_files"],
+        )
+
+        print(
+            "Terraform files:",
+            discovery["terraform_files"],
+        )
+
+        print(
+            "Excluded directories:",
+            len(discovery["excluded_directories"]),
+        )
+
+        print(
+            "Skipped symbolic links:",
+            len(discovery["skipped_symlinks"]),
+        )
+
+    if "scanner_results" in report:
+
+        print("\nSCANNER EXECUTION RESULTS")
+        print("-" * 65)
+
+        for execution in report["scanner_results"]:
+
+            print(
+                f"{execution['operation']:20} "
+                f"{execution['status'].upper():16} "
+                f"findings={execution['total_findings']}"
+            )
+
+            if execution.get("target"):
+                print("  Target:", execution["target"])
+
+            if execution.get("reason"):
+                print("  Reason:", execution["reason"])
+
+            if execution.get("error"):
+                print("  Error:", execution["error"])
+
+    print("\nSEVERITY SUMMARY")
+    print("-" * 65)
+
+    for severity, count in report.get(
+        "severity_summary", {}
+    ).items():
+
+        print(f"{severity:12}: {count}")
+
+    print(
+        "\nTotal findings:",
+        report.get("total_findings", 0),
+    )
+
+    if not summary_only:
+
+        for finding in report.get("findings", []):
+            display_finding(finding)
+
+    print("\n" + "=" * 65)
+
+    status = report["status"]
+
+    if status == "error":
+
+        print(
+            "[ERROR] Security assessment incomplete. "
+            "Release must not continue."
+        )
+
+    elif status == "blocked":
+
+        print(
+            "[BLOCKED] Security findings detected"
+        )
+
+    else:
+
+        print(
+            "[PASSED] No findings detected "
+            "by completed security checks"
+        )
+
+    print("=" * 65)
 
 
 def main():
@@ -148,65 +278,113 @@ def main():
 
     parser.add_argument(
         "command",
-        choices=list(SCANNERS),
+        choices=["scan", *SCANNERS.keys()],
         help="Security operation to perform",
     )
 
     parser.add_argument(
         "--target",
         required=True,
-        help="Target file, directory or image archive",
+        help="Target repository, file or image archive",
+    )
+
+    parser.add_argument(
+        "--image",
+        help="Optional exported image for unified scanning",
     )
 
     parser.add_argument(
         "--format",
         choices=["text", "json"],
         default="text",
-        help="Security report output format",
+    )
+
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Display a compact text report",
     )
 
     args = parser.parse_args()
 
+    if args.image and args.command != "scan":
+
+        parser.error(
+            "--image is only supported with scan"
+        )
+
+    if args.summary and args.format == "json":
+
+        parser.error(
+            "--summary is only supported with text output"
+        )
+
     try:
 
-        scanner = SCANNERS[args.command]
-        findings = scanner(args.target)
+        if args.command == "scan":
 
-        if not isinstance(findings, list):
-            raise RuntimeError(
-                "Scanner returned invalid findings"
+            report = scan_repository(
+                args.target,
+                SCANNERS,
+                image=args.image,
             )
 
-        if not all(
-            isinstance(item, dict)
-            for item in findings
-        ):
-            raise RuntimeError(
-                "Scanner returned invalid finding records"
+            exit_code = report["exit_code"]
+
+        else:
+
+            findings = SCANNERS[args.command](
+                args.target
             )
 
-        summary = build_summary(findings)
+            if not isinstance(findings, list):
+                raise RuntimeError(
+                    "Scanner returned invalid findings"
+                )
 
-    except (
-        RuntimeError,
-        OSError,
-        TypeError,
-        KeyError,
-        ValueError,
-        AttributeError,
-        IndexError,
-    ) as error:
+            if not all(
+                isinstance(item, dict)
+                for item in findings
+            ):
+                raise RuntimeError(
+                    "Invalid finding records"
+                )
 
-        if args.format == "json":
+            status = (
+                "blocked" if findings else "passed"
+            )
 
-            print(json.dumps({
+            exit_code = 1 if findings else 0
+
+            report = {
                 "schema_version": "1.0",
                 "platform": "TrustGate",
                 "operation": args.command,
                 "target": args.target,
-                "status": "error",
-                "error": str(error),
-            }, indent=2))
+                "status": status,
+                "total_findings": len(findings),
+
+                "severity_summary": build_summary(
+                    findings
+                ),
+
+                "findings": findings,
+            }
+
+    except Exception as error:
+
+        report = {
+            "schema_version": "1.1",
+            "platform": "TrustGate",
+            "operation": args.command,
+            "target": args.target,
+            "status": "error",
+            "error": str(error),
+        }
+
+        if args.format == "json":
+
+            print(json.dumps(report, indent=2))
 
         else:
 
@@ -217,54 +395,18 @@ def main():
 
         return 2
 
-    status = "blocked" if findings else "passed"
-
-    report = {
-        "schema_version": "1.0",
-        "platform": "TrustGate",
-        "operation": args.command,
-        "target": args.target,
-        "status": status,
-        "total_findings": len(findings),
-        "severity_summary": summary,
-        "findings": findings,
-    }
-
     if args.format == "json":
 
         print(json.dumps(report, indent=2))
 
     else:
 
-        print("=" * 60)
-        print(
-            "TrustGate - Software Supply Chain Security"
-        )
-        print("=" * 60)
-
-        print(f"[INFO] Operation: {args.command}")
-        print(f"[INFO] Target: {args.target}")
-        print(
-            f"[INFO] Total findings: {len(findings)}"
+        display_report(
+            report,
+            summary_only=args.summary,
         )
 
-        print("-" * 60)
-        print("SEVERITY SUMMARY")
-
-        for severity, count in summary.items():
-            print(f"{severity:10}: {count}")
-
-        for finding in findings:
-            display_finding(finding)
-
-        print("-" * 60)
-
-        if findings:
-            print("[BLOCKED] Security policy failed")
-        else:
-            print("[PASSED] No security findings detected")
-
-    return 1 if findings else 0
+    return exit_code
 
 
 if __name__ == "__main__":
