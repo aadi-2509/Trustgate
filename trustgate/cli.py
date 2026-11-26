@@ -5,64 +5,168 @@ import sys
 from trustgate.scanners.dependency_scanner import (
     scan_dependencies,
 )
+from trustgate.scanners.secret_scanner import (
+    scan_secrets,
+)
+
+
+SCANNERS = {
+    "scan-dependencies": scan_dependencies,
+    "scan-secrets": scan_secrets,
+}
+
+
+def display_finding(finding):
+
+    print("-" * 60)
+
+    category = finding.get("category")
+
+    if category == "dependency":
+
+        print(f"Scanner: {finding['scanner']}")
+        print(f"Package: {finding['package']}")
+        print(
+            f"Version: "
+            f"{finding['installed_version']}"
+        )
+        print(
+            f"Vulnerability: "
+            f"{finding['vulnerability_id']}"
+        )
+
+        aliases = ", ".join(
+            finding.get("aliases", [])
+        )
+
+        if aliases:
+            print(f"Aliases: {aliases}")
+
+        fixed = ", ".join(
+            finding.get("fix_versions", [])
+        )
+
+        print(
+            f"Fixed versions: "
+            f"{fixed or 'No fix listed'}"
+        )
+
+    elif category == "secret":
+
+        print(f"Scanner: {finding['scanner']}")
+        print(f"Rule: {finding['rule_id']}")
+        print(f"Severity: {finding['severity']}")
+        print(f"File: {finding['file']}")
+        print(f"Line: {finding['start_line']}")
+        print("Secret value: [REDACTED]")
+
+        print(
+            f"Remediation: "
+            f"{finding['remediation']}"
+        )
 
 
 def main():
 
     parser = argparse.ArgumentParser(
-        description="TrustGate Security Platform"
+        description=(
+            "TrustGate - Software Supply Chain Security"
+        )
     )
 
     parser.add_argument(
         "command",
-        choices=["scan-dependencies"],
+        choices=list(SCANNERS.keys()),
         help="Security operation to perform",
     )
 
     parser.add_argument(
         "--target",
         required=True,
-        help="Path to the target requirements file",
+        help="Target file or directory",
+    )
+
+    parser.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        help="Security report output format",
     )
 
     args = parser.parse_args()
 
-    print("=" * 55)
-    print("TrustGate - Software Supply Chain Security")
-    print("=" * 55)
-
-    print(f"[INFO] Operation: {args.command}")
-    print(f"[INFO] Target: {args.target}")
-
     try:
-        findings = scan_dependencies(args.target)
-    except (RuntimeError, OSError, TypeError, KeyError) as error:
-        print(f"[ERROR] {error}", file=sys.stderr)
-        return 2
 
-    print(f"[INFO] Vulnerabilities detected: {len(findings)}")
+        scanner = SCANNERS[args.command]
+        findings = scanner(args.target)
 
-    if findings:
+    except (
+        RuntimeError,
+        OSError,
+        TypeError,
+        KeyError,
+        ValueError,
+    ) as error:
 
-        for finding in findings:
+        if args.format == "json":
 
-            print("-" * 55)
-            print(f"Package: {finding['package']}")
-            print(f"Version: {finding['installed_version']}")
-            print(f"Vulnerability: {finding['vulnerability_id']}")
+            print(json.dumps({
+                "platform": "TrustGate",
+                "operation": args.command,
+                "target": args.target,
+                "status": "error",
+                "error": str(error),
+            }, indent=2))
+
+        else:
 
             print(
-                "Fixed versions: "
-                + ", ".join(finding["fix_versions"])
+                f"[ERROR] {error}",
+                file=sys.stderr,
             )
 
-        print("-" * 55)
-        print("[BLOCKED] Security policy failed")
+        return 2
 
-        return 1
+    status = "blocked" if findings else "passed"
 
-    print("[PASSED] No known vulnerabilities detected")
-    return 0
+    report = {
+        "schema_version": "1.0",
+        "platform": "TrustGate",
+        "operation": args.command,
+        "target": args.target,
+        "status": status,
+        "total_findings": len(findings),
+        "findings": findings,
+    }
+
+    if args.format == "json":
+
+        print(json.dumps(report, indent=2))
+
+    else:
+
+        print("=" * 60)
+        print("TrustGate - Software Supply Chain Security")
+        print("=" * 60)
+
+        print(f"[INFO] Operation: {args.command}")
+        print(f"[INFO] Target: {args.target}")
+
+        print(
+            f"[INFO] Total findings: {len(findings)}"
+        )
+
+        for finding in findings:
+            display_finding(finding)
+
+        print("-" * 60)
+
+        if findings:
+            print("[BLOCKED] Security policy failed")
+        else:
+            print("[PASSED] No security findings detected")
+
+    return 1 if findings else 0
 
 
 if __name__ == "__main__":
