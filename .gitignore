@@ -15,3 +15,21 @@ __pycache__/
 .idea/
 
 *.log
+
+# Generated security reports
+reports/*
+!reports/.gitkeep
+
+# Python build artifacts
+*.egg-info/
+build/
+dist/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local security databases
+*.db
+*.sqlite3
