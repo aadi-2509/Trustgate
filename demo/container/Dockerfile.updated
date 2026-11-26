@@ -1,0 +1,11 @@
+# Updated base image for vulnerability comparison.
+
+FROM alpine:3
+
+WORKDIR /app
+
+COPY health.json /app/health.json
+
+USER 65534:65534
+
+CMD ["cat", "/app/health.json"]

@@ -1,6 +1,7 @@
 import argparse
 import json
 import sys
+from collections import Counter
 
 from trustgate.scanners.dependency_scanner import (
     scan_dependencies,
@@ -11,12 +12,16 @@ from trustgate.scanners.secret_scanner import (
 from trustgate.scanners.sast_scanner import (
     scan_sast,
 )
+from trustgate.scanners.container_scanner import (
+    scan_container,
+)
 
 
 SCANNERS = {
     "scan-dependencies": scan_dependencies,
     "scan-secrets": scan_secrets,
     "scan-sast": scan_sast,
+    "scan-container": scan_container,
 }
 
 
@@ -36,6 +41,7 @@ def display_finding(finding):
             f"Version: "
             f"{finding['installed_version']}"
         )
+
         print(
             f"Vulnerability: "
             f"{finding['vulnerability_id']}"
@@ -68,7 +74,9 @@ def display_finding(finding):
             print("Secret value: [REDACTED]")
 
         if category == "sast":
+
             print(f"CWE: {finding['cwe']}")
+
             print(
                 f"Confidence: "
                 f"{finding['confidence']}"
@@ -83,6 +91,63 @@ def display_finding(finding):
             f"Remediation: "
             f"{finding['remediation']}"
         )
+
+    elif category == "container":
+
+        print(f"Package: {finding['package']}")
+
+        print(
+            f"Installed version: "
+            f"{finding['installed_version']}"
+        )
+
+        print(
+            f"Vulnerability: "
+            f"{finding['vulnerability_id']}"
+        )
+
+        print(f"Severity: {finding['severity']}")
+
+        print(
+            f"Severity source: "
+            f"{finding['severity_source']}"
+        )
+
+        print(f"Target: {finding['target']}")
+
+        print(
+            f"Package type: "
+            f"{finding['package_type']}"
+        )
+
+        print(
+            f"Fixed version: "
+            f"{finding['fixed_version'] or 'No fix listed'}"
+        )
+
+        print(
+            f"Remediation: "
+            f"{finding['remediation']}"
+        )
+
+
+def build_summary(findings):
+
+    severity_counts = Counter(
+        finding.get("severity", "UNKNOWN")
+        for finding in findings
+    )
+
+    return {
+        severity: severity_counts.get(severity, 0)
+        for severity in [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "UNKNOWN",
+        ]
+    }
 
 
 def main():
@@ -102,7 +167,7 @@ def main():
     parser.add_argument(
         "--target",
         required=True,
-        help="Target file or directory",
+        help="Target file, directory or image archive",
     )
 
     parser.add_argument(
@@ -118,6 +183,8 @@ def main():
 
         scanner = SCANNERS[args.command]
         findings = scanner(args.target)
+
+        summary = build_summary(findings)
 
     except (
         RuntimeError,
@@ -157,6 +224,7 @@ def main():
         "target": args.target,
         "status": status,
         "total_findings": len(findings),
+        "severity_summary": summary,
         "findings": findings,
     }
 
@@ -167,16 +235,25 @@ def main():
     else:
 
         print("=" * 60)
+
         print(
             "TrustGate - Software Supply Chain Security"
         )
+
         print("=" * 60)
 
         print(f"[INFO] Operation: {args.command}")
         print(f"[INFO] Target: {args.target}")
+
         print(
             f"[INFO] Total findings: {len(findings)}"
         )
+
+        print("-" * 60)
+        print("SEVERITY SUMMARY")
+
+        for severity, count in summary.items():
+            print(f"{severity:10}: {count}")
 
         for finding in findings:
             display_finding(finding)
