@@ -15,6 +15,9 @@ from trustgate.scanners.sast_scanner import (
 from trustgate.scanners.container_scanner import (
     scan_container,
 )
+from trustgate.scanners.iac_scanner import (
+    scan_iac,
+)
 
 
 SCANNERS = {
@@ -22,37 +25,58 @@ SCANNERS = {
     "scan-secrets": scan_secrets,
     "scan-sast": scan_sast,
     "scan-container": scan_container,
+    "scan-iac": scan_iac,
 }
+
+SEVERITIES = [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNKNOWN",
+]
 
 
 def display_finding(finding):
 
     print("-" * 60)
 
-    category = finding.get("category")
+    category = finding.get("category", "unknown")
 
     print(f"Scanner: {finding['scanner']}")
     print(f"Category: {category}")
 
-    if category == "dependency":
+    fields = [
+        ("package", "Package"),
+        ("installed_version", "Installed version"),
+        ("vulnerability_id", "Vulnerability"),
+        ("rule_id", "Rule"),
+        ("severity", "Severity"),
+        ("severity_source", "Severity source"),
+        ("resource", "Resource"),
+        ("framework", "Framework"),
+        ("file", "File"),
+        ("start_line", "Start line"),
+        ("end_line", "End line"),
+        ("cwe", "CWE"),
+        ("confidence", "Confidence"),
+        ("target", "Target"),
+        ("package_type", "Package type"),
+    ]
 
-        print(f"Package: {finding['package']}")
-        print(
-            f"Version: "
-            f"{finding['installed_version']}"
-        )
+    for key, label in fields:
 
-        print(
-            f"Vulnerability: "
-            f"{finding['vulnerability_id']}"
-        )
+        value = finding.get(key)
 
-        aliases = ", ".join(
-            finding.get("aliases", [])
-        )
+        if value is not None and value != "":
+            print(f"{label}: {value}")
 
-        if aliases:
-            print(f"Aliases: {aliases}")
+    aliases = finding.get("aliases", [])
+
+    if aliases:
+        print("Aliases: " + ", ".join(aliases))
+
+    if "fix_versions" in finding:
 
         fixed = ", ".join(
             finding.get("fix_versions", [])
@@ -63,90 +87,54 @@ def display_finding(finding):
             f"{fixed or 'No fix listed'}"
         )
 
-    elif category in ("secret", "sast"):
+    if "fixed_version" in finding:
 
-        print(f"Rule: {finding['rule_id']}")
-        print(f"Severity: {finding['severity']}")
-        print(f"File: {finding['file']}")
-        print(f"Line: {finding['start_line']}")
-
-        if category == "secret":
-            print("Secret value: [REDACTED]")
-
-        if category == "sast":
-
-            print(f"CWE: {finding['cwe']}")
-
-            print(
-                f"Confidence: "
-                f"{finding['confidence']}"
-            )
-
-        print(
-            f"Description: "
-            f"{finding['description']}"
+        fixed = (
+            finding.get("fixed_version")
+            or "No fix listed"
         )
 
-        print(
-            f"Remediation: "
-            f"{finding['remediation']}"
-        )
+        print(f"Fixed version: {fixed}")
 
-    elif category == "container":
+    if category == "secret":
+        print("Secret value: [REDACTED]")
 
-        print(f"Package: {finding['package']}")
+    if category != "dependency":
 
-        print(
-            f"Installed version: "
-            f"{finding['installed_version']}"
-        )
+        description = finding.get("description")
 
-        print(
-            f"Vulnerability: "
-            f"{finding['vulnerability_id']}"
-        )
+        if description:
+            print(f"Description: {description}")
 
-        print(f"Severity: {finding['severity']}")
+    remediation = finding.get("remediation")
 
-        print(
-            f"Severity source: "
-            f"{finding['severity_source']}"
-        )
+    if remediation:
+        print(f"Remediation: {remediation}")
 
-        print(f"Target: {finding['target']}")
+    reference = finding.get("reference")
 
-        print(
-            f"Package type: "
-            f"{finding['package_type']}"
-        )
-
-        print(
-            f"Fixed version: "
-            f"{finding['fixed_version'] or 'No fix listed'}"
-        )
-
-        print(
-            f"Remediation: "
-            f"{finding['remediation']}"
-        )
+    if reference:
+        print(f"Reference: {reference}")
 
 
 def build_summary(findings):
 
-    severity_counts = Counter(
-        finding.get("severity", "UNKNOWN")
-        for finding in findings
-    )
+    counts = Counter()
+
+    for finding in findings:
+
+        severity = str(
+            finding.get("severity") or "UNKNOWN"
+        ).upper()
+
+        if severity not in SEVERITIES:
+            severity = "UNKNOWN"
+
+        counts[severity] += 1
 
     return {
-        severity: severity_counts.get(severity, 0)
-        for severity in [
-            "CRITICAL",
-            "HIGH",
-            "MEDIUM",
-            "LOW",
-            "UNKNOWN",
-        ]
+        severity: counts.get(severity, 0)
+        for severity in SEVERITIES
     }
 
 
@@ -160,7 +148,7 @@ def main():
 
     parser.add_argument(
         "command",
-        choices=list(SCANNERS.keys()),
+        choices=list(SCANNERS),
         help="Security operation to perform",
     )
 
@@ -184,6 +172,19 @@ def main():
         scanner = SCANNERS[args.command]
         findings = scanner(args.target)
 
+        if not isinstance(findings, list):
+            raise RuntimeError(
+                "Scanner returned invalid findings"
+            )
+
+        if not all(
+            isinstance(item, dict)
+            for item in findings
+        ):
+            raise RuntimeError(
+                "Scanner returned invalid finding records"
+            )
+
         summary = build_summary(findings)
 
     except (
@@ -193,6 +194,7 @@ def main():
         KeyError,
         ValueError,
         AttributeError,
+        IndexError,
     ) as error:
 
         if args.format == "json":
@@ -235,16 +237,13 @@ def main():
     else:
 
         print("=" * 60)
-
         print(
             "TrustGate - Software Supply Chain Security"
         )
-
         print("=" * 60)
 
         print(f"[INFO] Operation: {args.command}")
         print(f"[INFO] Target: {args.target}")
-
         print(
             f"[INFO] Total findings: {len(findings)}"
         )

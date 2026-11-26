@@ -11,3 +11,6 @@ Vulnerability DB:
 8.30.1
 1.187.0
 pip-audit 2.10.1
+
+## Infrastructure Security
+3.4.11

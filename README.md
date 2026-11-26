@@ -6,47 +6,48 @@ Automation Platform.
 ## Overview
 
 TrustGate is a modular developer security platform
-that integrates security scanners, custom detection
-rules, vulnerability reporting, remediation analysis
-and automated security decisions.
-
-## Implemented Capabilities
-
-- Software Composition Analysis (SCA)
-- Static Application Security Testing (SAST)
-- Automated secret detection
-- Container image vulnerability scanning
-- Custom Python security detection rules
-- CWE and CVE identification
-- Vulnerability fingerprinting and deduplication
-- Credential redaction
-- Controlled scanner execution
-- Severity-based security summaries
-- Container remediation comparison
-- Versioned JSON reporting
-- Installable command-line interface
-- CI/CD-compatible exit codes
-- Scanner error handling
+designed to integrate security scanning, custom
+detection rules, vulnerability management,
+remediation analysis and automated security decisions
+throughout the software development lifecycle.
 
 ## Security Engines
 
 | Engine | Capability |
 | --- | --- |
-| pip-audit | Dependency vulnerability detection |
+| pip-audit | Dependency vulnerability scanning |
 | Gitleaks | Secret detection |
 | Semgrep | Static application security testing |
 | Trivy | Container vulnerability scanning |
+| Checkov | Infrastructure as Code security |
+
+## Implemented Features
+
+- Five integrated security engines
+- Custom Python SAST detection rules
+- Terraform security assessment
+- Vulnerability fingerprinting and deduplication
+- Credential redaction
+- Structured severity summaries
+- Versioned JSON security reporting
+- Container remediation comparison
+- Generic security finding comparison
+- Automated regression tests
+- Installable command-line interface
+- CI/CD-compatible exit codes
+- Scanner error handling
 
 ## Installation
 
 Requirements:
 
-- Python 3.10 or higher
+- Python 3.10 or higher for TrustGate
 - Git
-- Gitleaks with directory scanning support
-- Semgrep CLI
-- Trivy CLI
-- Docker for building demonstration images
+- Gitleaks
+- Semgrep
+- Trivy
+- Checkov
+- Docker for container demonstrations
 
 Install TrustGate:
 
@@ -56,12 +57,15 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-External security tools must be installed separately
-and available in PATH.
+Install external scanners separately using their
+official installation documentation.
+
+Scanner versions used during development are
+recorded in docs/tool-versions.md.
 
 ## Usage
 
-### Dependency Scanning
+### Dependency Vulnerabilities
 
 ```bash
 trustgate scan-dependencies --target requirements.txt
@@ -81,24 +85,37 @@ trustgate scan-sast --target /path/to/project
 
 ### Container Security
 
-Export a locally built container image:
-
 ```bash
 sudo docker image save IMAGE_NAME > image.tar
+trustgate scan-container --target image.tar
 ```
 
-Scan the exported image:
+### Infrastructure Security
 
 ```bash
-trustgate scan-container --target image.tar
+trustgate scan-iac --target /path/to/terraform
 ```
 
 ### JSON Reporting
 
 ```bash
-trustgate scan-container \
-  --target image.tar \
+trustgate scan-iac \
+  --target demo/iac/vulnerable \
   --format json
+```
+
+### Remediation Comparison
+
+```bash
+python scripts/compare_security_reports.py \
+  reports/before.json \
+  reports/after.json
+```
+
+### Automated Regression Tests
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ## Architecture
@@ -120,39 +137,28 @@ TrustGate CLI
 | 1 | Security findings detected |
 | 2 | Scanner or execution error |
 
-## Custom SAST Rules
-
-TrustGate includes Python detection rules for:
-
-- Potential unsafe dynamic code execution
-- Potential shell command injection
-- Potential unsafe deserialization
-
-## Container Security
-
-TrustGate scans exported container image archives
-without requiring direct access to the Docker daemon.
-
-The container demonstration includes an intentionally
-outdated base image and an updated base image.
-
-Do not deploy the intentionally outdated demo image.
-
-## Remediation Comparison
-
-The project includes a comparison script that measures
-changes in severity and vulnerability finding counts
-between two container security reports.
-
 ## Security Design
 
-- Fail-closed scanner error handling
 - Local security rules
+- Fail-closed scanner error handling
 - Sensitive data minimization
 - Credential redaction
 - Scanner dependency isolation
-- Structured security reporting
+- Structured security findings
 - Reduced privileged scanner access
+- Report validation
+- Automated regression testing
+
+## Demonstrations
+
+The demo directory includes intentionally vulnerable
+and hardened security configurations.
+
+These fixtures are intended for controlled security
+testing only. Do not deploy vulnerable fixtures.
+
+Terraform demonstrations are scanned statically.
+They do not require cloud credentials or deployment.
 
 ## Current Limitations
 
@@ -160,33 +166,34 @@ between two container security reports.
   Python dependencies.
 - Transitive dependency resolution is not implemented.
 - Secret scanning does not include Git history.
-- SAST covers a limited custom Python ruleset.
-- Container scanning currently accepts image archives.
-- Container scanning covers known package vulnerabilities.
-- Container runtime security is not implemented.
-- Findings do not automatically prove exploitability.
-- Scanner exclusions and coverage require further testing.
-- Untrusted targets require stronger isolation.
-- Severity is currently based on scanner-provided
-  classifications or initial local policy.
+- SAST uses a limited custom Python ruleset.
+- Container scanning accepts exported image archives.
+- IaC scanning currently focuses on Terraform.
+- External Terraform modules are not downloaded.
+- Scanner coverage and configuration hardening need
+  further validation.
+- Severity may be UNKNOWN when scanner data is absent.
+- Finding comparisons use initial fingerprints and
+  may be affected by resource or file changes.
+- Untrusted repositories require stronger isolation.
 - CI/CD merge enforcement is not implemented.
 - A successful scan does not guarantee software security.
 
 ## Roadmap
 
-- Infrastructure as Code security
 - Unified multi-scanner execution
 - Vulnerability intelligence enrichment
 - Risk-based vulnerability prioritization
-- Policy as Code
+- Configurable Policy as Code
+- Reusable GitHub Actions security workflows
 - Software Bill of Materials (SBOM)
 - Artifact signing and verification
-- Reusable GitHub Actions workflows
 - Automated vulnerability remediation
 - Continuous vulnerability monitoring
 - Kubernetes security enforcement
 - Centralized security reporting
+- Multi-repository integration
 
 ## Project Status
 
-Version 0.3.0 - Active development.
+Version 0.4.0 - Active development.
