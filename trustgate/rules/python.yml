@@ -1,0 +1,61 @@
+rules:
+  - id: trustgate-python-unsafe-eval
+    languages:
+      - python
+    severity: ERROR
+    message: >
+      Use of eval() can lead to arbitrary code
+      execution when processing untrusted input.
+      Use a safer parsing method.
+    metadata:
+      cwe: CWE-95
+      category: code-execution
+      confidence: MEDIUM
+    pattern: eval(...)
+
+  - id: trustgate-python-unsafe-exec
+    languages:
+      - python
+    severity: ERROR
+    message: >
+      Use of exec() may execute untrusted Python
+      code. Avoid dynamic code execution.
+    metadata:
+      cwe: CWE-95
+      category: code-execution
+      confidence: MEDIUM
+    pattern: exec(...)
+
+  - id: trustgate-python-shell-execution
+    languages:
+      - python
+    severity: WARNING
+    message: >
+      Shell execution may introduce command
+      injection risks when commands contain
+      untrusted input. Prefer argument lists
+      and shell=False.
+    metadata:
+      cwe: CWE-78
+      category: command-injection
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+
+  - id: trustgate-python-unsafe-deserialization
+    languages:
+      - python
+    severity: WARNING
+    message: >
+      Pickle deserialization can execute arbitrary
+      code when processing untrusted data.
+      Use a safer serialization format such as JSON.
+    metadata:
+      cwe: CWE-502
+      category: deserialization
+      confidence: MEDIUM
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)

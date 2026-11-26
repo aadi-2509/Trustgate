@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustgate-security"
-version = "0.1.0"
+version = "0.2.0"
 description = "Automated software supply chain security and DevSecOps platform"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,3 +18,6 @@ trustgate = "trustgate.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["trustgate*"]
+
+[tool.setuptools.package-data]
+trustgate = ["rules/*.yml"]

@@ -8,11 +8,15 @@ from trustgate.scanners.dependency_scanner import (
 from trustgate.scanners.secret_scanner import (
     scan_secrets,
 )
+from trustgate.scanners.sast_scanner import (
+    scan_sast,
+)
 
 
 SCANNERS = {
     "scan-dependencies": scan_dependencies,
     "scan-secrets": scan_secrets,
+    "scan-sast": scan_sast,
 }
 
 
@@ -22,9 +26,11 @@ def display_finding(finding):
 
     category = finding.get("category")
 
+    print(f"Scanner: {finding['scanner']}")
+    print(f"Category: {category}")
+
     if category == "dependency":
 
-        print(f"Scanner: {finding['scanner']}")
         print(f"Package: {finding['package']}")
         print(
             f"Version: "
@@ -51,14 +57,27 @@ def display_finding(finding):
             f"{fixed or 'No fix listed'}"
         )
 
-    elif category == "secret":
+    elif category in ("secret", "sast"):
 
-        print(f"Scanner: {finding['scanner']}")
         print(f"Rule: {finding['rule_id']}")
         print(f"Severity: {finding['severity']}")
         print(f"File: {finding['file']}")
         print(f"Line: {finding['start_line']}")
-        print("Secret value: [REDACTED]")
+
+        if category == "secret":
+            print("Secret value: [REDACTED]")
+
+        if category == "sast":
+            print(f"CWE: {finding['cwe']}")
+            print(
+                f"Confidence: "
+                f"{finding['confidence']}"
+            )
+
+        print(
+            f"Description: "
+            f"{finding['description']}"
+        )
 
         print(
             f"Remediation: "
@@ -106,11 +125,13 @@ def main():
         TypeError,
         KeyError,
         ValueError,
+        AttributeError,
     ) as error:
 
         if args.format == "json":
 
             print(json.dumps({
+                "schema_version": "1.0",
                 "platform": "TrustGate",
                 "operation": args.command,
                 "target": args.target,
@@ -146,12 +167,13 @@ def main():
     else:
 
         print("=" * 60)
-        print("TrustGate - Software Supply Chain Security")
+        print(
+            "TrustGate - Software Supply Chain Security"
+        )
         print("=" * 60)
 
         print(f"[INFO] Operation: {args.command}")
         print(f"[INFO] Target: {args.target}")
-
         print(
             f"[INFO] Total findings: {len(findings)}"
         )

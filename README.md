@@ -1,36 +1,37 @@
 # TrustGate
 
-Open-source Software Supply Chain Security and
-DevSecOps Automation Platform.
+Software Supply Chain Security and DevSecOps
+Automation Platform.
 
 ## Overview
 
-TrustGate is a modular security engineering platform
-designed to detect software vulnerabilities, identify
-potential credential exposures, and enforce automated
-security policies throughout the software development
-lifecycle.
+TrustGate is a modular developer security platform
+that integrates security scanning, custom detection
+rules, vulnerability reporting and automated
+security decisions.
 
-## Implemented Features
+## Implemented Capabilities
 
 - Software Composition Analysis (SCA)
-- Python dependency vulnerability scanning
+- Static Application Security Testing (SAST)
 - Automated secret detection
+- Custom Python security detection rules
+- CWE classification
 - Vulnerability fingerprinting and deduplication
+- Credential redaction
 - Controlled scanner configuration
-- Sensitive credential redaction
-- Modular scanner registry
-- Versioned JSON security reports
+- Versioned JSON security reporting
 - Installable command-line interface
 - CI/CD-compatible exit codes
-- Fail-closed scanner error handling
+- Scanner error handling
 
 ## Security Engines
 
-| Engine | Security Capability |
+| Engine | Capability |
 | --- | --- |
-| pip-audit | Dependency vulnerability scanning |
-| Gitleaks | Secret and credential detection |
+| pip-audit | Dependency vulnerability detection |
+| Gitleaks | Secret detection |
+| Semgrep | Static application security testing |
 
 ## Installation
 
@@ -39,28 +40,22 @@ Requirements:
 - Python 3.10 or higher
 - Git
 - Gitleaks with directory scanning support
-
-Gitleaks 8.30.1 is used in the development environment.
-
-Create a virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+- Semgrep CLI using a supported Python environment
 
 Install TrustGate:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e .
 ```
 
-Install Gitleaks separately from its official release
-or a compatible package manager.
+Gitleaks and Semgrep must be installed separately
+and available in PATH.
 
 ## Usage
 
-### Dependency Security
+### Dependency Scanning
 
 ```bash
 trustgate scan-dependencies --target requirements.txt
@@ -72,19 +67,35 @@ trustgate scan-dependencies --target requirements.txt
 trustgate scan-secrets --target /path/to/project
 ```
 
-### JSON Reporting
+### Static Application Security Testing
 
 ```bash
-trustgate scan-dependencies \
-  --target requirements.txt \
+trustgate scan-sast --target /path/to/project
+```
+
+### JSON Security Reporting
+
+```bash
+trustgate scan-sast \
+  --target /path/to/project \
   --format json
 ```
+
+## Custom SAST Rules
+
+TrustGate includes custom Python rules for:
+
+- Potential unsafe dynamic code execution
+- Potential shell command injection
+- Potential unsafe deserialization
+
+Rules are maintained in trustgate/rules/python.yml.
 
 ## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
-| 0 | No security findings detected |
+| 0 | No findings detected |
 | 1 | Security findings detected |
 | 2 | Scanner or execution error |
 
@@ -98,37 +109,34 @@ TrustGate CLI
     -> Security Decision
     -> Text or JSON Reporting
 
-## Security Design Principles
+## Security Design
 
-- Fail-closed security decisions
-- Controlled scanner execution
-- Least privilege
+- Local security rules
+- Fail-closed scanner error handling
 - Sensitive data minimization
 - Credential redaction
-- Modular architecture
-- Reproducible security reporting
+- Scanner dependency isolation
+- Structured security reporting
 
 ## Current Limitations
 
-- Dependency scanning currently covers explicitly
-  pinned Python dependencies.
+- Dependency scanning covers explicitly pinned
+  Python dependencies only.
 - Transitive dependency resolution is not implemented.
-- Secret scanning covers directory contents, not
-  historical Git commits.
-- Secret findings are potential exposures, not
-  verified active credentials.
-- Secret severity is assigned by the initial policy.
-- Scanner configuration hardening requires additional
-  validation before scanning untrusted repositories.
-- Automated CI/CD merge enforcement is not implemented.
-- A successful scan does not guarantee software security.
+- Secret scanning does not include Git history.
+- SAST uses a limited custom Python ruleset.
+- Detected patterns are not proof of exploitability.
+- Scanner exclusions and scan coverage require
+  additional validation.
+- Untrusted repositories require stronger isolation.
+- CI/CD merge enforcement is not yet implemented.
+- A successful scan does not guarantee security.
 
 ## Roadmap
 
-- Static Application Security Testing (SAST)
 - Container vulnerability scanning
 - Infrastructure as Code security
-- Unified security findings engine
+- Unified multi-scanner execution
 - Vulnerability intelligence enrichment
 - Risk-based vulnerability prioritization
 - Policy as Code
@@ -142,4 +150,4 @@ TrustGate CLI
 
 ## Project Status
 
-Active development.
+Version 0.2.0 - Active development.
