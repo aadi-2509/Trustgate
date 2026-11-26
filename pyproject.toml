@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trustgate-security"
+version = "0.1.0"
+description = "Automated software supply chain security and DevSecOps platform"
+readme = "README.md"
+requires-python = ">=3.10"
+
+dependencies = [
+    "pip-audit"
+]
+
+[project.scripts]
+trustgate = "trustgate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["trustgate*"]
