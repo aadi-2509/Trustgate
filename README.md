@@ -227,14 +227,13 @@ a policy without all findings being remediated.
 
 - Protected policy review and approval controls
 - Artifact signing and provenance
-- Continuous vulnerability monitoring
 - Kubernetes security enforcement
 - Centralized security dashboard
 - Multi-repository integration
 
 ## Project Status
 
-Version 0.10.0 - Active development.
+Version 0.11.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -321,3 +320,26 @@ trustgate remediate apply \
 
 See [Remediation Engine](docs/remediation-engine.md)
 for the architecture, security controls and limitations.
+
+## Continuous Vulnerability Monitoring
+
+TrustGate includes a persistent SQLite-based
+vulnerability management subsystem.
+
+Capabilities include:
+
+- Historical security assessments
+- Vulnerability lifecycle management
+- New, open, resolved and reopened findings
+- Priority-based remediation SLA tracking
+- Overdue vulnerability identification
+- Scanner coverage fingerprinting
+- Scheduled vulnerability assessments
+- Asset-level finding isolation
+
+```bash
+trustgate monitor --help
+```
+
+See [Continuous Monitoring](docs/continuous-monitoring.md)
+for architecture, usage and limitations.

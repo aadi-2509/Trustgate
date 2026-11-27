@@ -3,15 +3,15 @@ import sys
 from trustgate.cli import main as scanner_main
 from trustgate.policy_cli import main as policy_main
 from trustgate.artifact_cli import main as artifact_main
-from trustgate.remediation_cli import (
-    main as remediation_main,
-)
+from trustgate.remediation_cli import main as remediation_main
+from trustgate.monitor_cli import main as monitor_main
 
 
 COMMANDS = {
     "evaluate": policy_main,
     "artifact": artifact_main,
     "remediate": remediation_main,
+    "monitor": monitor_main,
 }
 
 
@@ -50,6 +50,11 @@ def main():
                 print(
                     "  remediate   "
                     "Plan and apply dependency remediation"
+                )
+
+                print(
+                    "  monitor     "
+                    "Track vulnerability lifecycles and SLAs"
                 )
 
                 return 0
