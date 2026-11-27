@@ -232,7 +232,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.12.0 - Active development.
+Version 0.13.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -377,3 +377,24 @@ passed in the local development environment.
 
 See [Kubernetes Security](docs/kubernetes-security.md)
 for implementation details and limitations.
+
+
+## Trusted Software Releases
+
+TrustGate integrates cryptographically verifiable
+software releases into GitHub Actions.
+
+Capabilities include:
+
+- Automated release security gates
+- Hardened container builds
+- CycloneDX SBOM generation
+- OIDC-based keyless signing
+- Sigstore artifact attestations
+- Independent provenance verification
+- Source commit verification
+- SHA-pinned GitHub Actions
+- Least-privilege CI permissions
+
+See [Trusted Releases](docs/trusted-releases.md)
+for the architecture and security guarantees.

@@ -91,3 +91,127 @@ jobs:
           path: ${{ runner.temp }}/trustgate-reports/
           retention-days: 7
           if-no-files-found: warn
+
+  trusted-build:
+    name: trusted-build
+
+    needs:
+      - unit-tests
+      - release-gate
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+
+      - name: Checkout approved source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Build hardened application image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p release
+
+          docker pull python:3.12-slim
+
+          BASE_IMAGE="$(docker image inspect \
+            --format '{{index .RepoDigests 0}}' \
+            python:3.12-slim)"
+
+          [[ "$BASE_IMAGE" == *@sha256:* ]]
+
+          docker build \
+            --build-arg BASE_IMAGE="$BASE_IMAGE" \
+            -t trustgate/order-api:0.1.0 \
+            demo/kubernetes
+
+          docker save \
+            -o release/order-api.tar \
+            trustgate/order-api:0.1.0
+
+          echo "Base image: $BASE_IMAGE"
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610
+        with:
+          image: trustgate/order-api:0.1.0
+          format: cyclonedx-json
+          output-file: release/order-api.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+
+      - name: Attest container archive
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: release/order-api.tar
+
+      - name: Attest software inventory
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: release/order-api.cdx.json
+
+      - name: Upload trusted release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trustgate-trusted-release
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-provenance:
+    name: verify-provenance
+
+    needs: trusted-build
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      attestations: read
+
+    steps:
+
+      - name: Download trusted release
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: trustgate-trusted-release
+          path: release
+
+      - name: Verify artifact attestations
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          for artifact in \
+            release/order-api.tar \
+            release/order-api.cdx.json
+          do
+            echo "Verifying $artifact"
+
+            gh attestation verify "$artifact" \
+              --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/trustgate-ci.yml" \
+              --source-ref refs/heads/main \
+              --source-digest "$GITHUB_SHA" \
+              --deny-self-hosted-runners
+          done
+
+          echo "[VERIFIED] Trusted release provenance"
+
