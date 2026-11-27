@@ -227,7 +227,6 @@ a policy without all findings being remediated.
 
 - Protected policy review and approval controls
 - Artifact signing and provenance
-- Automated vulnerability remediation
 - Continuous vulnerability monitoring
 - Kubernetes security enforcement
 - Centralized security dashboard
@@ -235,7 +234,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.9.0 - Active development.
+Version 0.10.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -284,3 +283,41 @@ The current implementation provides local artifact
 integrity verification. CI-based keyless signing,
 verified build provenance and deployment enforcement
 remain on the roadmap.
+
+## Automated Vulnerability Remediation
+
+TrustGate implements controlled remediation
+of vulnerable pinned Python dependencies.
+
+Capabilities include:
+
+- Automated vulnerability-to-fix correlation
+- Dependency version analysis
+- Major-version upgrade restrictions
+- Verified upgrade candidate selection
+- Structured remediation plans
+- Explicit approval before modification
+- Stale remediation plan rejection
+- Fresh candidate security scanning
+- Before-and-after vulnerability comparison
+- Atomic dependency manifest updates
+
+Generate a remediation plan:
+
+```bash
+trustgate remediate plan \
+  --target requirements.txt \
+  --output reports/remediation/plan.json
+```
+
+Apply an approved plan:
+
+```bash
+trustgate remediate apply \
+  --target requirements.txt \
+  --plan reports/remediation/plan.json \
+  --approve
+```
+
+See [Remediation Engine](docs/remediation-engine.md)
+for the architecture, security controls and limitations.

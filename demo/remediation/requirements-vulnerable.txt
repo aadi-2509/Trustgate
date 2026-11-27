@@ -1,0 +1,2 @@
+# TrustGate dependency remediation demonstration
+requests==2.31.0

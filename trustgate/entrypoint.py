@@ -3,19 +3,27 @@ import sys
 from trustgate.cli import main as scanner_main
 from trustgate.policy_cli import main as policy_main
 from trustgate.artifact_cli import main as artifact_main
+from trustgate.remediation_cli import (
+    main as remediation_main,
+)
+
+
+COMMANDS = {
+    "evaluate": policy_main,
+    "artifact": artifact_main,
+    "remediate": remediation_main,
+}
 
 
 def main():
 
     arguments = sys.argv[1:]
 
-    if arguments and arguments[0] == "evaluate":
+    if arguments and arguments[0] in COMMANDS:
 
-        return policy_main(arguments[1:])
-
-    if arguments and arguments[0] == "artifact":
-
-        return artifact_main(arguments[1:])
+        return COMMANDS[arguments[0]](
+            arguments[1:]
+        )
 
     if arguments in (["--help"], ["-h"]):
 
@@ -36,13 +44,12 @@ def main():
 
                 print(
                     "  artifact    "
-                    "Generate and verify signed "
-                    "software evidence"
+                    "Generate and verify signed evidence"
                 )
 
                 print(
-                    "\nRun trustgate artifact --help "
-                    "for artifact security options."
+                    "  remediate   "
+                    "Plan and apply dependency remediation"
                 )
 
                 return 0

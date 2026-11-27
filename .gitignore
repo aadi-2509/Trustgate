@@ -46,3 +46,5 @@ htmlcov/
 # Generated software supply chain evidence
 /reports/sbom/
 /reports/artifact-bundle/
+
+/reports/remediation/
