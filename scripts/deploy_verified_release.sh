@@ -178,21 +178,11 @@ with tarfile.open(sys.argv[1], "r:*") as archive:
 PY
 )"
 
-echo "[START] Loading verified container archive"
+echo "[START] Loading verified archive directly into Kubernetes"
 
-docker load --input "$ARCHIVE"
+kind load image-archive "$ARCHIVE" --name trustgate
 
-ACTUAL_ID="$(docker image inspect \
-    --format '{{.Id}}' "$IMAGE")"
-
-if [[ "$ACTUAL_ID" != "$EXPECTED_ID" ]]; then
-    echo "[BLOCKED] Container identity mismatch"
-    exit 2
-fi
-
-echo "[PASS] Docker image identity verified"
-
-kind load docker-image "$IMAGE" --name trustgate
+echo "[START] Verifying Kubernetes node image identity"
 
 NODE_ID="$(docker exec trustgate-control-plane \
     crictl inspecti "docker.io/$IMAGE" | \
@@ -200,6 +190,8 @@ NODE_ID="$(docker exec trustgate-control-plane \
 
 if [[ "$NODE_ID" != "$EXPECTED_ID" ]]; then
     echo "[BLOCKED] Kubernetes node image identity mismatch"
+    echo "Expected: $EXPECTED_ID"
+    echo "Actual:   $NODE_ID"
     exit 2
 fi
 

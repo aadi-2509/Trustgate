@@ -1,0 +1,31 @@
+{
+  "project": "TrustGate",
+  "demonstration": "Verified software supply chain deployment",
+  "verified_at": "2026-11-27T21:07:38.712152+00:00",
+  "source_commit": "3f549809090a9e8d264e0cea1340170152dc4bdf",
+  "workflow_run": "46067510804",
+  "before_remediation": {
+    "high": 54,
+    "critical": 0,
+    "total_high_critical": 54
+  },
+  "after_remediation": {
+    "high": 0,
+    "critical": 0,
+    "total_high_critical": 0
+  },
+  "reduction_percent": 100.0,
+  "provenance_verified": true,
+  "container_gate_passed": true,
+  "deployment_completed": true,
+  "kubernetes_checks_passed": 11,
+  "image_id": "sha256:c429a43b6cf175015c15940ff944b313375280d6d8197d1f5427badf48303089",
+  "archive_sha256": "fce0f8ad8f3d019fc16b2a4bb8cfcc605c5abe94dc8ea04773f3680e7252f924",
+  "sbom_sha256": "9c816f57d8e8eeb909f9c93d5fe209fb56e475473023fbcd9d76a7e54c054c34",
+  "scope": "Recorded local demonstration results",
+  "limitations": [
+    "Results reflect scanner coverage at assessment time",
+    "Zero high and critical findings does not mean vulnerability-free",
+    "Kubernetes admission enforcement is tag-based"
+  ]
+}
