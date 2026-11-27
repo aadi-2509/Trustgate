@@ -1,0 +1,26 @@
+{
+    "schema_version": "1.0",
+    "name": "production-release-policy",
+    "environment": "production",
+    "required_scanners": [
+        "scan-dependencies",
+        "scan-secrets",
+        "scan-sast",
+        "scan-container",
+        "scan-iac"
+    ],
+    "required_context": {
+        "asset_criticality": "high",
+        "exposure": "internet"
+    },
+    "max_report_age_hours": 24,
+    "block": {
+        "minimum_risk_score": 75,
+        "secrets": true,
+        "known_exploited": true,
+        "critical_vulnerabilities": true,
+        "incomplete_intelligence": true,
+        "use_provisional_upper_bound": true
+    },
+    "exceptions": []
+}

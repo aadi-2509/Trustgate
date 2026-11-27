@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0",
+    "name": "development-release-policy",
+    "environment": "development",
+    "required_scanners": [
+        "scan-secrets",
+        "scan-sast"
+    ],
+    "required_context": {
+        "asset_criticality": "low",
+        "exposure": "internal"
+    },
+    "max_report_age_hours": 48,
+    "block": {
+        "minimum_risk_score": 90,
+        "secrets": true,
+        "known_exploited": true,
+        "critical_vulnerabilities": true,
+        "incomplete_intelligence": false,
+        "use_provisional_upper_bound": true
+    },
+    "exceptions": []
+}
