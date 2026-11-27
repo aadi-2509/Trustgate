@@ -13,7 +13,7 @@ export KUBECONFIG="$ROOT/reports/kubernetes/kubeconfig"
 CONTEXT="kind-trustgate"
 NAMESPACE="trustgate-demo"
 IMAGE="trustgate/order-api:0.1.0"
-BASE_TAG="python:3.12-slim"
+BASE_TAG="python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
 
 kube() {
     kubectl --context "$CONTEXT" "$@"
