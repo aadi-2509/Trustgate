@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustgate-security"
-version = "0.5.0"
+version = "0.6.0"
 description = "Automated software supply chain security and DevSecOps platform"
 readme = "README.md"
 requires-python = ">=3.10"
