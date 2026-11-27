@@ -232,7 +232,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.15.0 - Active development.
+Version 1.0.0 - Active development.
 
 ## CI/CD Security Automation
 
