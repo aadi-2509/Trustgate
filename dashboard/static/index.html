@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TrustGate | Security Command Center</title>
+
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="logo">TG</div>
+        <div>
+            <strong>TrustGate</strong>
+            <small>SECURITY PLATFORM</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav>
+        <a href="#overview">Overview</a>
+        <a href="#analytics">Risk Analytics</a>
+        <a href="#applications">Applications</a>
+        <a href="#vulnerabilities">Vulnerability Explorer</a>
+        <a href="#remediation">Remediation &amp; SLA</a>
+        <a href="#evidence">Security Evidence</a>
+    </nav>
+
+    <div class="nav-label">DEVELOPMENT</div>
+
+    <nav>
+        <a href="https://github.com/aadi-2509/Trustgate"
+           target="_blank" rel="noopener noreferrer">
+            GitHub Repository
+        </a>
+
+        <a href="https://github.com/aadi-2509/Trustgate/actions"
+           target="_blank" rel="noopener noreferrer">
+            CI/CD Workflows
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="dot"></span>
+        Local security workspace
+        <small>TrustGate v0.15.0</small>
+    </div>
+
+</aside>
+
+<main>
+
+    <header class="topbar">
+
+        <div>
+            <div class="eyebrow">
+                DEVSECOPS / SECURITY OPERATIONS
+            </div>
+            <h1>Security Command Center</h1>
+            <p id="organization">Loading workspace...</p>
+        </div>
+
+        <button id="refresh">Refresh data</button>
+
+    </header>
+
+    <div id="notice" role="status" aria-live="polite">
+        Loading security data...
+    </div>
+
+    <section id="overview">
+
+        <div class="section-heading">
+            <h2>Security overview</h2>
+            <span id="updated"></span>
+        </div>
+
+        <div id="metrics" class="metrics"></div>
+
+    </section>
+
+    <section id="analytics" class="analytics-grid">
+
+        <article class="panel">
+
+            <h2>Risk priority distribution</h2>
+            <p>Active findings across registered assets</p>
+
+            <div id="priorities"></div>
+
+        </article>
+
+        <article class="panel">
+
+            <h2>Vulnerability trend</h2>
+            <p>Recorded active findings by assessment</p>
+
+            <label for="trend-asset">Application</label>
+            <select id="trend-asset"></select>
+
+            <div id="trend"></div>
+
+        </article>
+
+    </section>
+
+    <section id="applications" class="panel">
+
+        <h2>Application inventory</h2>
+        <p>Business context and recorded assessment status</p>
+
+        <div id="asset-table" class="table-wrap"></div>
+
+    </section>
+
+    <section id="vulnerabilities" class="panel">
+
+        <h2>Vulnerability explorer</h2>
+        <p>Search and investigate recorded security findings</p>
+
+        <div class="filters">
+
+            <input id="search" type="search"
+                   aria-label="Search findings"
+                   placeholder="Search CVE, rule or application...">
+
+            <select id="asset-filter"
+                    aria-label="Filter application">
+                <option value="">All applications</option>
+            </select>
+
+            <select id="priority-filter"
+                    aria-label="Filter priority">
+                <option value="">All priorities</option>
+                <option value="P1">P1 Critical</option>
+                <option value="P2">P2 High</option>
+                <option value="P3">P3 Medium</option>
+                <option value="P4">P4 Low</option>
+            </select>
+
+            <select id="status-filter"
+                    aria-label="Filter lifecycle status">
+                <option value="active">Active findings</option>
+                <option value="all">All findings</option>
+                <option value="resolved">Resolved</option>
+                <option value="reopened">Reopened</option>
+            </select>
+
+        </div>
+
+        <div id="finding-count"></div>
+        <div id="finding-table" class="table-wrap"></div>
+
+    </section>
+
+    <section id="remediation" class="panel">
+
+        <h2>Remediation &amp; SLA</h2>
+        <p>Active findings ordered by remediation deadline</p>
+
+        <div id="sla-table" class="table-wrap"></div>
+
+    </section>
+
+    <section id="evidence">
+
+        <div class="section-heading">
+            <h2>Security evidence</h2>
+        </div>
+
+        <div class="evidence-grid">
+
+            <article class="panel">
+                <h2>Kubernetes security</h2>
+                <div id="kubernetes-evidence"></div>
+            </article>
+
+            <article class="panel">
+                <h2>Portfolio assessment</h2>
+                <div id="portfolio-evidence"></div>
+
+                <h2 class="subheading">Software supply chain</h2>
+
+                <p>
+                    CI build provenance, attestations and SBOM
+                    artifacts are available through GitHub Actions.
+                    Live CI status is not retrieved here.
+                </p>
+
+                <a class="external-link"
+                   href="https://github.com/aadi-2509/Trustgate/actions"
+                   target="_blank" rel="noopener noreferrer">
+                    View CI/CD evidence
+                </a>
+            </article>
+
+        </div>
+
+    </section>
+
+    <footer>
+        TrustGate Security Platform |
+        Local read-only security analytics
+    </footer>
+
+</main>
+
+</body>
+</html>

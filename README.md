@@ -232,7 +232,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.14.0 - Active development.
+Version 0.15.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -421,4 +421,34 @@ python scripts/manage_assets.py status
 ```
 
 See [Asset Management](docs/asset-management.md)
+for implementation details.
+
+
+## Security Command Center
+
+TrustGate provides a centralized security dashboard
+powered by persistent vulnerability data and
+security assessment evidence.
+
+![TrustGate Security Dashboard](docs/screenshots/security-dashboard.png)
+
+### Features
+
+- Organization-wide security analytics
+- Multi-application security management
+- Interactive vulnerability explorer
+- Risk prioritization and historical trends
+- Remediation and SLA management
+- Kubernetes security evidence
+- Portfolio assessment reporting
+
+### Launch
+
+```bash
+python dashboard/server.py
+```
+
+Open http://localhost:8501/ in your browser.
+
+See [Security Dashboard](docs/security-dashboard.md)
 for implementation details.
