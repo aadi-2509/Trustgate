@@ -1,0 +1,21 @@
+{
+  "organization": "TrustGate Demo",
+  "assets": [
+    {
+      "name": "order-processing-api",
+      "target": "reports/monitoring/target",
+      "owner": "Application Engineering",
+      "criticality": "high",
+      "exposure": "internet",
+      "enabled": true
+    },
+    {
+      "name": "release-application",
+      "target": "demo/release-app",
+      "owner": "Platform Engineering",
+      "criticality": "medium",
+      "exposure": "internal",
+      "enabled": true
+    }
+  ]
+}

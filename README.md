@@ -232,7 +232,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.13.0 - Active development.
+Version 0.14.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -398,3 +398,27 @@ Capabilities include:
 
 See [Trusted Releases](docs/trusted-releases.md)
 for the architecture and security guarantees.
+
+
+## Centralized Asset Management
+
+TrustGate supports centralized security assessments
+across multiple registered applications.
+
+Features include:
+
+- Configuration-driven asset registration
+- Application ownership tracking
+- Business criticality and exposure
+- Automated multi-application assessments
+- Independent assessment failure handling
+- Consolidated vulnerability reporting
+- Organization-wide remediation statistics
+
+```bash
+python scripts/manage_assets.py scan
+python scripts/manage_assets.py status
+```
+
+See [Asset Management](docs/asset-management.md)
+for implementation details.
