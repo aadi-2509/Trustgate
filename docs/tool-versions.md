@@ -14,3 +14,32 @@ pip-audit 2.10.1
 
 ## Infrastructure Security
 3.4.11
+
+## Software Supply Chain Security
+
+Application:   syft
+Version:       1.57.2
+BuildDate:     2026-11-16T19:59:16Z
+GitCommit:     1a72047fd46c72e0a12ee77e24b23d2316753d08
+GitDescription: v1.57.2
+Platform:      linux/amd64
+GoVersion:     go1.27.3
+Compiler:      gc
+SchemaVersion: 16.1.13
+
+  ______   ______        _______. __    _______ .__   __.
+ /      | /  __  \      /       ||  |  /  _____||  \ |  |
+|  ,----'|  |  |  |    |   (----`|  | |  |  __  |   \|  |
+|  |     |  |  |  |     \   \    |  | |  | |_ | |  . `  |
+|  `----.|  `--'  | .----)   |   |  | |  |__| | |  |\   |
+ \______| \______/  |_______/    |__|  \______| |__| \__|
+cosign: A tool for Container Signing, Verification and Storage in an OCI registry.
+
+GitVersion:    v2.6.5
+GitCommit:     3e82f50a2839855693aacf7b3d0e7e2f30774cb4
+GitTreeState:  clean
+BuildDate:     2026-08-05T23:44:20Z
+GoVersion:     go1.26.4
+Compiler:      gc
+Platform:      linux/amd64
+

@@ -226,7 +226,6 @@ a policy without all findings being remediated.
 ## Roadmap
 
 - Protected policy review and approval controls
-- Software Bill of Materials
 - Artifact signing and provenance
 - Automated vulnerability remediation
 - Continuous vulnerability monitoring
@@ -236,7 +235,7 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.8.0 - Active development.
+Version 0.9.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -256,3 +255,32 @@ Branch protection must be enabled separately to
 prevent merges when required security checks fail.
 
 See [CI/CD Architecture](docs/ci-cd.md) for details.
+
+## Software Supply Chain Verification
+
+TrustGate integrates Syft and Cosign to generate
+CycloneDX software inventories and signed artifact
+integrity manifests.
+
+Implemented capabilities include:
+
+- Docker image software inventories
+- CycloneDX SBOM generation
+- SHA-256 artifact fingerprinting
+- Cryptographic manifest signing
+- Trusted public key verification
+- Artifact and SBOM tamper detection
+- Signed software evidence bundles
+- Automated artifact integrity regression tests
+
+```bash
+trustgate artifact --help
+```
+
+See [Artifact Security](docs/artifact-security.md)
+for architecture, usage and security limitations.
+
+The current implementation provides local artifact
+integrity verification. CI-based keyless signing,
+verified build provenance and deployment enforcement
+remain on the roadmap.

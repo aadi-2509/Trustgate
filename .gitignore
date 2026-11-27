@@ -35,3 +35,14 @@ htmlcov/
 *.sqlite3
 
 /reports/ci-demo/
+
+# Local cryptographic signing material
+*.key
+*.pem
+*.p12
+*.pfx
+/keys/
+
+# Generated software supply chain evidence
+/reports/sbom/
+/reports/artifact-bundle/
