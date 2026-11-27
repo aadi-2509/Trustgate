@@ -52,3 +52,5 @@ htmlcov/
 /reports/kubernetes/
 
 /reports/portfolio/
+
+/reports/trusted-release/
