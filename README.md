@@ -227,13 +227,12 @@ a policy without all findings being remediated.
 
 - Protected policy review and approval controls
 - Artifact signing and provenance
-- Kubernetes security enforcement
 - Centralized security dashboard
 - Multi-repository integration
 
 ## Project Status
 
-Version 0.11.0 - Active development.
+Version 0.12.0 - Active development.
 
 ## CI/CD Security Automation
 
@@ -343,3 +342,38 @@ trustgate monitor --help
 
 See [Continuous Monitoring](docs/continuous-monitoring.md)
 for architecture, usage and limitations.
+
+## Kubernetes Deployment Security
+
+TrustGate provides preventive deployment security
+using native Kubernetes admission policies,
+Restricted Pod Security Standards and RBAC.
+
+Features include:
+
+- Native CEL Policy as Code
+- Unauthorized container image rejection
+- Container resource enforcement
+- Least-privilege workload identities
+- Hardened non-root containers
+- Automated deployment
+- Automated runtime security verification
+- Structured security evidence
+
+### Deploy
+
+```bash
+bash scripts/deploy_kubernetes.sh
+```
+
+### Verify Security Controls
+
+```bash
+python scripts/verify_kubernetes.py
+```
+
+All 11 functional Kubernetes security checks
+passed in the local development environment.
+
+See [Kubernetes Security](docs/kubernetes-security.md)
+for implementation details and limitations.

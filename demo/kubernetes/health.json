@@ -1,0 +1,6 @@
+{
+  "application": "TrustGate Order API",
+  "status": "healthy",
+  "environment": "kubernetes",
+  "version": "0.1.0"
+}

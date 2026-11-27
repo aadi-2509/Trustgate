@@ -43,3 +43,10 @@ GoVersion:     go1.26.4
 Compiler:      gc
 Platform:      linux/amd64
 
+
+## Kubernetes Deployment Security
+
+kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.0
+Kustomize Version: v5.8.1
+Policy engine: Native Kubernetes CEL

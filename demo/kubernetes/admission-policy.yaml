@@ -1,0 +1,51 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: trustgate-workload
+spec:
+  failurePolicy: Fail
+
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+
+  validations:
+    - expression: >
+        object.spec.containers.all(c,
+        c.image == 'trustgate/order-api:0.1.0')
+        &&
+        (!has(object.spec.initContainers) ||
+        object.spec.initContainers.all(c,
+        c.image == 'trustgate/order-api:0.1.0'))
+        &&
+        (!has(object.spec.ephemeralContainers) ||
+        object.spec.ephemeralContainers.all(c,
+        c.image == 'trustgate/order-api:0.1.0'))
+      message: "restrict-application-images: Unauthorized image"
+
+    - expression: >
+        object.spec.containers.all(c,
+        has(c.resources) &&
+        has(c.resources.requests) &&
+        has(c.resources.limits) &&
+        'cpu' in c.resources.requests &&
+        'memory' in c.resources.requests &&
+        'cpu' in c.resources.limits &&
+        'memory' in c.resources.limits)
+      message: "require-resource-controls: CPU and memory controls required"
+
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: trustgate-workload-binding
+spec:
+  policyName: trustgate-workload
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: trustgate-demo
