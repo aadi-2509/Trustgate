@@ -33,3 +33,5 @@ htmlcov/
 # Local security databases
 *.db
 *.sqlite3
+
+/reports/ci-demo/

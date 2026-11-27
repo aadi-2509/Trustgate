@@ -225,7 +225,6 @@ a policy without all findings being remediated.
 
 ## Roadmap
 
-- GitHub Actions CI/CD security enforcement
 - Protected policy review and approval controls
 - Software Bill of Materials
 - Artifact signing and provenance
@@ -237,4 +236,23 @@ a policy without all findings being remediated.
 
 ## Project Status
 
-Version 0.7.0 - Active development.
+Version 0.8.0 - Active development.
+
+## CI/CD Security Automation
+
+TrustGate includes two GitHub Actions workflows:
+
+- Automated pull request security assessment
+- Comprehensive five-engine security assessment
+
+The CI pipeline runs automated tests, performs
+security scanning, enriches vulnerability findings,
+evaluates release policies and uploads audit evidence.
+
+The reusable security gate runner supports local
+and CI execution.
+
+Branch protection must be enabled separately to
+prevent merges when required security checks fail.
+
+See [CI/CD Architecture](docs/ci-cd.md) for details.
